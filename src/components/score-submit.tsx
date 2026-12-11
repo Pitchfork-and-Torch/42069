@@ -218,7 +218,11 @@ export function ScoreSubmit({
         />
       </label>
 
-      {error && <p className="mt-2 text-sm text-warn">{error}</p>}
+      {error && (
+        <p className="mt-2 text-sm text-warn" role="alert">
+          {error}
+        </p>
+      )}
       {shareNote && (
         <p className="mt-2 text-sm text-muted" role="status">
           {shareNote}

@@ -145,6 +145,7 @@ export function LeaderboardPanel({
             key={m}
             type="button"
             onClick={() => setMode(m)}
+            aria-pressed={mode === m}
             className={cn(
               "h-9 rounded-md px-3 text-xs font-medium transition-colors duration-150",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nice/40",

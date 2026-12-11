@@ -44,7 +44,7 @@ export const MILESTONES: { at: number; title: string; body: string }[] = [
 ];
 
 export const ORACLES = [
-  "A stranger will say "nice" today. Do not correct them.",
+  "A stranger will say \"nice\" today. Do not correct them.",
   "The optimal time is always 4:20 or 6:09. Never both. Except sometimes.",
   "Your next meeting will be 69% more productive if you pretend it is not.",
   "Blaze only that which deserves blazing. Most things do not. Some do.",
@@ -70,7 +70,7 @@ export const TICKER_ITEMS = [
   "Registry confirms: still nice",
   "Atmospheric board: green",
   "42069 holds all-time high of itself",
-  "Analysts: "we have no notes"",
+  "Analysts: \"we have no notes\"",
   "Vol of vibe: moderately elevated",
   "Timed trials now open",
   "Leaderboard accepting rectangular scores",
@@ -82,7 +82,7 @@ export const FACTS = [
   {
     label: "Prime factors",
     value: "3 × 37 × 379",
-    note: "Neither is particularly funny. The product is.",
+    note: "None of them is particularly funny. The product is.",
   },
   {
     label: "Binary",
@@ -96,8 +96,8 @@ export const FACTS = [
   },
   {
     label: "Hours in dual form",
-    value: "11.686 days",
-    note: "Approximately one long weekend of contemplation.",
+    value: "11.686 hours",
+    note: "42,069 seconds. A little under half a day.",
   },
   {
     label: "Free-run goal",
@@ -146,11 +146,11 @@ export function auditNumber(n: number): {
 
   if (digits.includes("69")) {
     score += 34;
-    bullets.push("Contains the classic "69" motif. Nice.");
+    bullets.push("Contains the classic \"69\" motif. Nice.");
   }
   if (digits.includes("420")) {
     score += 34;
-    bullets.push("Contains the classic "420" motif. Blaze-adjacent.");
+    bullets.push("Contains the classic \"420\" motif. Blaze-adjacent.");
   }
   if (digits.includes("42")) {
     score += 8;

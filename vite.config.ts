@@ -31,9 +31,8 @@ function pgliteBootstrapPlugin(): Plugin {
 }
 
 /**
- * Live-preview OAuth popup  -  handled HERE so the agent never has to create a
- * `/auth/popup` route (and cannot break it by scaffolding a React page that
- * paints the full app shell in the popup).
+ * Live-preview OAuth popup. Handled here so a page at `/auth/popup` cannot
+ * paint the full app shell inside the popup window.
  *
  * `signIn` (client.ts) opens `/auth/popup?providerId=...` in a top-level window.
  * This middleware runs before TanStack Start, calls `handleAuthPopupRequest`,
@@ -46,8 +45,8 @@ function authPopupPlugin(): Plugin {
     apply: "serve",
     configureServer(server) {
       // Register immediately (not in a returned post-hook) so we run BEFORE
-      // TanStack Start / the SPA HTML fallback. A model-authored
-      // `src/routes/auth/popup.tsx` React page must never win this path.
+      // TanStack Start / the SPA HTML fallback. A route file at
+      // src/routes/auth/popup.tsx must never win this path.
       server.middlewares.use(async (req, res, next) => {
         try {
           const rawUrl = req.url ?? "";

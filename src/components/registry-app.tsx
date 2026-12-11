@@ -102,7 +102,7 @@ function loadPersist(): Persist {
     }
     const parsed = JSON.parse(raw) as Partial<Persist>;
     return {
-      taps: Math.min(SACRED * 2, Math.floor(Number(parsed.taps) || 0)),
+      taps: Math.min(SACRED, Math.floor(Number(parsed.taps) || 0)),
       totalClicks: Number(parsed.totalClicks) || 0,
       unlocked: Array.isArray(parsed.unlocked)
         ? parsed.unlocked.map(Number).filter(Number.isFinite)
@@ -194,6 +194,7 @@ export function RegistryApp() {
   const celebratingRef = useRef(false);
   const trialRef = useRef(trial);
   trialRef.current = trial;
+  const trialFinishRef = useRef(false);
 
   useEffect(() => {
     const loaded = loadPersist();
@@ -226,8 +227,13 @@ export function RegistryApp() {
   }, [trial.status]);
 
   useEffect(() => {
-    if (trial.status !== "running") return;
+    if (trial.status !== "running") {
+      trialFinishRef.current = false;
+      return;
+    }
     if (now < trial.endsAt) return;
+    if (trialFinishRef.current) return;
+    trialFinishRef.current = true;
     playTrialEnd();
     const cfg = TRIAL_CONFIG[trial.mode];
     setTrial({
@@ -508,7 +514,7 @@ export function RegistryApp() {
 
 
       <div className="relative z-10 border-b border-border bg-surface/80 backdrop-blur-sm">
-        <div className="overflow-hidden py-2">
+        <div className="overflow-hidden py-2" aria-hidden="true">
           <div className="animate-ticker flex w-max gap-10 whitespace-nowrap font-mono text-xs tracking-wide text-muted">
             {[...TICKER_ITEMS, ...TICKER_ITEMS].map((item, i) => (
               <span
@@ -529,6 +535,7 @@ export function RegistryApp() {
           href={X_FOLLOW_URL}
           target="_blank"
           rel="noopener noreferrer"
+          aria-label="Follow @suddenlyjon on X (opens in a new tab)"
           className={cn(
             "group follow-x inline-flex h-10 items-center gap-2.5 rounded-full border border-border-strong bg-surface pl-1.5 pr-3.5",
             "text-sm font-medium tracking-tight text-fg shadow-[var(--shadow-soft)]",
@@ -561,9 +568,9 @@ export function RegistryApp() {
           42
         </div>
         <div>
-          <p className="text-sm font-medium tracking-tight text-fg">
+          <h1 className="text-sm font-medium tracking-tight text-fg">
             Official Registry
-          </p>
+          </h1>
           <p className="font-mono text-[11px] tracking-wide text-subtle">
             42069.grok.me
           </p>
@@ -574,6 +581,7 @@ export function RegistryApp() {
         <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
           <ModeChip
             active={playMode === "free"}
+            disabled={trial.status === "running"}
             onClick={() => {
               if (trial.status === "running") return;
               setPlayMode("free");
@@ -627,12 +635,15 @@ export function RegistryApp() {
                 "font-display select-none text-[clamp(3.5rem,16vw,8rem)] leading-none tracking-[-0.03em] text-fg transition-transform duration-150",
                 "hover:text-accent active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nice/50 focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
                 "disabled:cursor-not-allowed disabled:opacity-40",
-                pop > 0 && "animate-number-pop",
               )}
-              key={pop}
               aria-label="Register taps"
             >
-              {formatInt(displayTaps)}
+              <span
+                key={pop}
+                className={cn("inline-block", pop > 0 && "animate-number-pop")}
+              >
+                {formatInt(displayTaps)}
+              </span>
             </button>
           </div>
 
@@ -687,6 +698,7 @@ export function RegistryApp() {
                       key={m}
                       type="button"
                       onClick={() => setTrialPick(m)}
+                      aria-pressed={trialPick === m}
                       className={cn(
                         "rounded-lg border p-3 text-left transition-colors",
                         trialPick === m
@@ -814,7 +826,14 @@ export function RegistryApp() {
               />
             </section>
 
-            <div className="mt-4 overflow-hidden rounded-xl border border-border bg-surface p-1">
+            <div
+              className="mt-4 overflow-hidden rounded-xl border border-border bg-surface p-1"
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={SACRED}
+              aria-valuenow={Math.min(state.taps, SACRED)}
+              aria-label="Free run progress toward 42069"
+            >
               <div className="h-2 overflow-hidden rounded-lg bg-surface-2">
                 <div
                   className="h-full rounded-lg bg-nice transition-[width] duration-300 ease-out"
@@ -1119,11 +1138,13 @@ export function RegistryApp() {
 
 function ModeChip({
   active,
+  disabled = false,
   onClick,
   children,
   icon,
 }: {
   active: boolean;
+  disabled?: boolean;
   onClick: () => void;
   children: ReactNode;
   icon?: ReactNode;
@@ -1132,15 +1153,18 @@ function ModeChip({
     <button
       type="button"
       onClick={onClick}
+      disabled={disabled}
+      aria-pressed={active}
       className={cn(
         "inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors duration-150",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nice/40",
+        "disabled:cursor-not-allowed disabled:opacity-50",
         active
           ? "bg-accent text-accent-fg"
           : "border border-border-strong bg-surface text-muted hover:text-fg",
       )}
     >
-      {icon}
+      {icon ? <span aria-hidden="true">{icon}</span> : null}
       {children}
     </button>
   );

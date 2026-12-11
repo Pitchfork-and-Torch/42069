@@ -7,7 +7,7 @@
   --color-surface-2: #1a1a1e;
   --color-fg: #f4f4f5;
   --color-muted: #a1a1aa;
-  --color-subtle: #71717a;
+  --color-subtle: #8a8a94;
   --color-border: color-mix(in oklab, #f4f4f5 12%, transparent);
   --color-border-strong: color-mix(in oklab, #f4f4f5 22%, transparent);
   --color-accent: #e8e9ed;
