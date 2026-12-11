@@ -34,5 +34,7 @@ export const GROK_ISSUER_DEFAULT = "https://auth.grok.me";
  * the live preview's real origin from the request host and validates it against
  * this list (wildcard-matched), so the OAuth `redirect_uri` becomes the concrete
  * `https://<preview-host>/api/auth/oauth2/callback/...` the broker allows.
+ * That path is kept on purpose. The library's native callback is
+ * `/api/auth/callback/<providerId>`.
  */
 export const PREVIEW_ALLOWED_HOSTS = ["*.grok-sandbox.com"] as const;

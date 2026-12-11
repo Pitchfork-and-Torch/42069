@@ -28,7 +28,7 @@
  * components read the user via `@/lib/auth/use-current-user`; server functions get
  * a verified id via `@/lib/auth/middleware`.
  */
-import { betterAuth } from "better-auth";
+import { betterAuth, type BetterAuthPlugin } from "better-auth";
 import { bearer, genericOAuth } from "better-auth/plugins";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
 import { getCookie } from "@tanstack/react-start/server";
@@ -134,6 +134,50 @@ const grokAuthorizationUrl = `${issuerBase}/api/auth/oauth2/authorize`;
 const grokTokenUrl = `${issuerBase}/api/auth/oauth2/token`;
 const grokUserInfoUrl = `${issuerBase}/api/auth/oauth2/userinfo`;
 
+const GROK_PROVIDER_IDS = new Set<string>(GROK_PROVIDERS.map((provider) => provider.providerId));
+
+/** Older callback path the broker already allowlists, under the auth base path. */
+function legacyOAuthCallbackPath(providerId: string): string {
+  return `/oauth2/callback/${providerId}`;
+}
+
+function authBasePath(basePath: string | undefined): string {
+  const raw = basePath?.trim() || "/api/auth";
+  const withLead = raw.startsWith("/") ? raw : `/${raw}`;
+  return withLead.replace(/\/+$/, "") || "/api/auth";
+}
+
+/**
+ * better-auth 1.7 completes social sign-in at `/callback/:id`. This app still
+ * advertises `/oauth2/callback/:id` so the broker allowlist does not change.
+ * `callbackPath` is origin-free (the per-request base URL is prepended). Incoming
+ * requests on the older path are rewritten onto the library route before matching.
+ */
+const legacyOAuthCallbackPlugin: BetterAuthPlugin = {
+  id: "legacy-oauth-callback",
+  init(ctx) {
+    return {
+      context: {
+        socialProviders: ctx.socialProviders.map((provider) =>
+          GROK_PROVIDER_IDS.has(provider.id)
+            ? { ...provider, callbackPath: legacyOAuthCallbackPath(provider.id) }
+            : provider,
+        ),
+      },
+    };
+  },
+  async onRequest(request, ctx) {
+    const url = new URL(request.url);
+    const basePath = authBasePath(ctx.options.basePath);
+    const prefix = `${basePath}/oauth2/callback/`;
+    if (!url.pathname.startsWith(prefix)) return;
+    const providerId = decodeURIComponent(url.pathname.slice(prefix.length));
+    if (!GROK_PROVIDER_IDS.has(providerId)) return;
+    url.pathname = `${basePath}/callback/${providerId}`;
+    return { request: new Request(url, request) };
+  },
+};
+
 // Real Postgres when `DATABASE_URL` is set (deployed apps), else the app's
 // embedded PGLite (preview) via a Kysely dialect  -  so Better Auth persists to the
 // SAME DB as app data, including email/password users. Both use the Better Auth
@@ -159,6 +203,19 @@ const grokOAuthPlugin = authConfigured
         tokenUrl: grokTokenUrl,
         userInfoUrl: grokUserInfoUrl,
         scopes: ["openid", "profile", "email"],
+        // 1.7 turns PKCE on by default. This broker was used without PKCE.
+        pkce: false,
+        // No discovery document, so there is no end-session endpoint. Sign-out
+        // stays on this app.
+        disableProviderLogout: true,
+        // Non-discovery providers default the account id to `profile.id` only.
+        // Keep the previous id-then-sub order so an existing account stays the
+        // same person when userinfo sends `sub` and no `id`.
+        accountSubject: ({ profile }) => {
+          const subject = profile.id ?? profile.sub;
+          if (subject == null || subject === "") return "";
+          return String(subject);
+        },
         // `prompt: "login"` forces the broker to re-authenticate against the
         // upstream on every sign-in instead of silently reusing an existing
         // broker session. Combined with the broker sending Google
@@ -229,6 +286,9 @@ export const auth = betterAuth({
     // One genericOAuth provider per upstream (when auth is on), all federating
     // to the broker with the SAME client and differing only by the `idp` hint.
     ...(grokOAuthPlugin ? [grokOAuthPlugin] : []),
+    // After generic OAuth registers providers, point their redirect_uri at the
+    // older callback path and accept that path on the way in.
+    legacyOAuthCallbackPlugin,
 
     // Accept `Authorization: Bearer <session-token>` as an alternative to the
     // cookie. Needed for the LIVE PREVIEW: the app runs in an embedded iframe
