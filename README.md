@@ -34,6 +34,17 @@ npm run build
 
 The build applies SQL migrations when `DATABASE_URL` is set. Without that variable, the build skips migrations and the app uses a local database.
 
+## Sign-in
+
+Federated sign-in is served by this app at `/api/auth/*`. The identity provider should allow these callback URLs (replace the origin with this app's public origin):
+
+- `https://<this-app-origin>/api/auth/oauth2/callback/grok-google`
+- `https://<this-app-origin>/api/auth/oauth2/callback/grok-x`
+
+Local development uses `http://localhost:8080` as that origin. Preview hosts use `https://<preview-host>/api/auth/oauth2/callback/grok-google` and `https://<preview-host>/api/auth/oauth2/callback/grok-x`.
+
+The auth library's native callback is `/api/auth/callback/<provider>`. This app still registers and accepts `/api/auth/oauth2/callback/<provider>`, so existing provider settings keep working.
+
 ## License
 
 MIT. Questions and bug reports belong on this repository's issue tracker.
