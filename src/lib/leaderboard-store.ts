@@ -175,10 +175,7 @@ export async function listLeaderboard(
     }
   }
   // Deployed without Neon, or SQL failed → shared remote store
-  if (isServerless() || !sql) {
-    return remoteList(mode, limit);
-  }
-  return [];
+  return remoteList(mode, limit);
 }
 
 export async function insertLeaderboardScore(input: {

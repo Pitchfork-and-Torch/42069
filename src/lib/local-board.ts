@@ -100,14 +100,14 @@ export function mergeBoardRows(
         const da = a.durationMs ?? Number.MAX_SAFE_INTEGER;
         const db = b.durationMs ?? Number.MAX_SAFE_INTEGER;
         if (da !== db) return da - db;
-        return a.createdAt.localeCompare(b.createdAt);
+        return String(a.createdAt).localeCompare(String(b.createdAt));
       })
       .slice(0, limit);
   }
   return all
     .sort((a, b) => {
       if (b.score !== a.score) return b.score - a.score;
-      return a.createdAt.localeCompare(b.createdAt);
+      return String(a.createdAt).localeCompare(String(b.createdAt));
     })
     .slice(0, limit);
 }

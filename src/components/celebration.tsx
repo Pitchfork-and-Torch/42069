@@ -37,6 +37,7 @@ export function Celebration({
   onPosted,
 }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const continueRef = useRef<HTMLButtonElement>(null);
   const started = useRef(false);
 
   useEffect(() => {
@@ -49,7 +50,15 @@ export function Celebration({
     playVictoryBlaze();
 
     const timer = window.setTimeout(() => onDone(), 7200);
-    return () => window.clearTimeout(timer);
+    continueRef.current?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onDone();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("keydown", onKey);
+    };
   }, [open, onDone]);
 
   useEffect(() => {
@@ -181,7 +190,11 @@ export function Celebration({
       className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden"
     >
       <div className="absolute inset-0 bg-bg/85 backdrop-blur-md" />
-      <canvas ref={canvasRef} className="pointer-events-none absolute inset-0" />
+      <canvas
+        ref={canvasRef}
+        aria-hidden
+        className="pointer-events-none absolute inset-0"
+      />
 
       <div className="celebration-enter relative z-10 mx-4 flex max-w-lg flex-col items-center text-center">
         <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-nice">
@@ -236,6 +249,7 @@ export function Celebration({
             Post & Share on X
           </button>
           <button
+            ref={continueRef}
             type="button"
             onClick={onDone}
             className="inline-flex h-11 items-center justify-center rounded-md bg-accent px-5 text-sm font-medium text-accent-fg transition-transform duration-150 active:scale-[0.96] hover:bg-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nice/40"

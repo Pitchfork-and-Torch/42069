@@ -26,7 +26,10 @@ export function useFloaters() {
 
 export function FloatingLabels({ floaters }: { floaters: Floater[] }) {
   return (
-    <div className="pointer-events-none fixed inset-0 z-50 overflow-hidden">
+    <div
+      className="pointer-events-none fixed inset-0 z-50 overflow-hidden"
+      aria-hidden="true"
+    >
       {floaters.map((f) => (
         <span
           key={f.id}
